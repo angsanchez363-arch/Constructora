@@ -6,26 +6,15 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#1F2A33"
-    },
-    "ios": {
-      "supportsTablet": false,
-      "bundleIdentifier": "com.constructora.app"
-    },
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.constructora.app" },
     "android": {
       "package": "com.constructora.app",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1F2A33"
-      }
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#1F2A33" }
     },
     "plugins": [
       "expo-status-bar",
       "expo-font",
-      "expo-splash-screen"
+      ["expo-splash-screen", { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#1F2A33" }]
     ]
   }
 }
