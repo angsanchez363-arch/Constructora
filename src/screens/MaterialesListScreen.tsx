@@ -1,6 +1,8 @@
 // SEMANA 2: FlatList, TextInput (búsqueda), Switch, chips de filtro y pull-to-refresh.
-import { useCallback, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+// SEMANA 9: el pull-to-refresh y la carga inicial piden los materiales a la API con TanStack Query.
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useMaterialesQuery } from '../api/materiales';
 import Chip from '../components/Chip';
 import EmptyState from '../components/EmptyState';
 import MaterialCard from '../components/MaterialCard';
@@ -22,6 +24,13 @@ export default function MaterialesListScreen({ navigation }: MaterialesStackScre
   const [soloDisponibles, setSoloDisponibles] = useState(false);
   const [soloFavoritos, setSoloFavoritos] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const mergeRemotos = useMaterialsStore((s) => s.mergeRemotos);
+  const { data: remotos, isError, refetch } = useMaterialesQuery();
+
+  // Lo que llega de la API se suma al catálogo local; los cambios locales no se pisan.
+  useEffect(() => {
+    if (remotos) mergeRemotos(remotos);
+  }, [remotos, mergeRemotos]);
 
   const data = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -34,14 +43,22 @@ export default function MaterialesListScreen({ navigation }: MaterialesStackScre
     });
   }, [materials, favoritos, query, categoria, soloDisponibles, soloFavoritos]);
 
-  // Simula una recarga (en semanas siguientes será una petición real a la API)
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 800);
-  }, []);
+    await refetch();
+    setRefreshing(false);
+  }, [refetch]);
 
   return (
     <View style={styles.screen}>
+      {isError && (
+        <View style={styles.aviso} accessibilityRole="alert">
+          <Text style={styles.avisoTexto}>No se pudo actualizar desde el servidor. Se muestran los datos guardados.</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Reintentar" onPress={() => void refetch()}>
+            <Text style={styles.avisoAccion}>Reintentar</Text>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.filters}>
         <SearchInput value={query} onChangeText={setQuery} placeholder="Buscar material" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -94,6 +111,9 @@ export default function MaterialesListScreen({ navigation }: MaterialesStackScre
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  aviso: { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  avisoTexto: { flex: 1, fontSize: font.sm, color: colors.ink },
+  avisoAccion: { fontSize: font.sm, fontWeight: '700', color: colors.blueprint },
   filters: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.md },
   chips: { gap: spacing.sm },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

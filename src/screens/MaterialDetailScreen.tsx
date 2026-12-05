@@ -1,12 +1,14 @@
 // SEMANA 3: detalle con params tipados + setOptions para el título del header.
 import { useLayoutEffect } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEliminarMaterialApi } from '../api/materiales';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import EmptyState from '../components/EmptyState';
 import { useFavoritosStore } from '../stores/useFavoritosStore';
 import { useMaterialsStore } from '../stores/useMaterialsStore';
 import { useObrasStore } from '../stores/useObrasStore';
 import { colors, font, radius, spacing } from '../theme';
 import type { MaterialesStackScreenProps } from '../types/navigation';
+import { confirmar } from '../utils/confirmar';
 import { formatCOP } from '../utils/format';
 
 export default function MaterialDetailScreen({ navigation, route }: MaterialesStackScreenProps<'MaterialDetail'>) {
@@ -14,6 +16,7 @@ export default function MaterialDetailScreen({ navigation, route }: MaterialesSt
   const material = useMaterialsStore((s) => s.materials.find((m) => m.id === materialId));
   const adjustStock = useMaterialsStore((s) => s.adjustStock);
   const removeMaterial = useMaterialsStore((s) => s.removeMaterial);
+  const eliminarEnApi = useEliminarMaterialApi(); // SEMANA 9
   const obras = useObrasStore((s) => s.obras);
   const esFavorito = useFavoritosStore((s) => s.materialIds.includes(materialId));
   const toggleFavorito = useFavoritosStore((s) => s.toggleFavorito);
@@ -95,17 +98,17 @@ export default function MaterialDetailScreen({ navigation, route }: MaterialesSt
         accessibilityRole="button"
         accessibilityLabel="Eliminar material"
         onPress={() =>
-          Alert.alert('Eliminar material', `¿Eliminar "${material.name}" del catálogo?`, [
-            { text: 'Cancelar', style: 'cancel' },
-            {
-              text: 'Eliminar',
-              style: 'destructive',
-              onPress: () => {
-                removeMaterial(material.id);
-                navigation.goBack();
-              },
+          confirmar({
+            titulo: 'Eliminar material',
+            mensaje: `¿Eliminar "${material.name}" del catálogo?`,
+            textoConfirmar: 'Eliminar',
+            destructivo: true,
+            onConfirmar: () => {
+              removeMaterial(material.id);
+              eliminarEnApi.mutate(material.id);
+              navigation.goBack();
             },
-          ])
+          })
         }
       >
         <Text style={styles.deleteText}>Eliminar material</Text>

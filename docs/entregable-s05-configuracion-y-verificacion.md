@@ -20,6 +20,9 @@
 | `DB_SSL` | No | `false` | `false` | `true` | Asume `false`; la nube rechaza la conexión |
 | `PORT` | No | `8000` | `8000` | Lo asigna el proveedor | Asume `8000`; si no es válido, no arranca |
 | `APP_VERSION` | No | `dev` | `1.0.0` | `1.0.0` | Asume `dev`; la prueba de humo lo marca como fallo |
+| `IMAGEN` | No | `constructora-api` | `ghcr.io/<usuario>/constructora-api` (semana 7) | No aplica (Render usa la imagen del registro) | Asume `constructora-api` (imagen local) |
+| `URL_APP` | No | `http://127.0.0.1:8000` | `.env` (600) | No aplica | Asume `http://127.0.0.1:8000` |
+| `URL_LATIDO` | Sí | No aplica | `.env` (600), solo si hay monitoreo | No aplica | `scripts/respaldar.sh` no envía latido |
 | `NUBE_URL` | Sí | No aplica | Solo en la terminal durante la migración | No aplica | `scripts/migrar.sh` se detiene |
 
 ## 6.2 Servicios

@@ -1,0 +1,23 @@
+# Uptime Kuma: monitoreo de disponibilidad, versión y latido del respaldo.
+# DEBE correr en una máquina distinta de la que vigila: si se cae el servidor, el monitor
+# sigue vivo para avisarlo.
+# Uso:   docker compose -f deploy/monitoreo/compose.yaml up -d --wait
+# Panel: http://127.0.0.1:3001  (publícalo detrás de HTTPS si se accede desde fuera)
+name: constructora-monitoreo
+
+services:
+  kuma:
+    image: louislam/uptime-kuma:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - kuma:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  kuma:

@@ -1,0 +1,48 @@
+# Dependabot: revisa cada semana si hay versiones nuevas y abre un pull request por grupo.
+# Cada pull request pasa por ci.yml (semana 7) antes de poder fusionarse.
+# Las actualizaciones de SEGURIDAD llegan aparte, apenas se publica la alerta, si están
+# activadas en Settings > Code security.
+version: 2
+updates:
+  # App móvil (Expo / React Native): package.json y package-lock.json de la raíz
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      app-menores:
+        update-types: [minor, patch]
+    ignore:
+      # Expo, React y React Native se suben juntos con `npx expo install --fix`, no uno por uno:
+      # una versión suelta rompe la compatibilidad con el SDK de Expo.
+      - dependency-name: expo
+      - dependency-name: react
+      - dependency-name: react-native
+      - dependency-name: "expo-*"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@react-native-*"
+
+  # API (Node + PostgreSQL): server/package.json
+  - package-ecosystem: npm
+    directory: /server
+    schedule:
+      interval: weekly
+    groups:
+      api-menores:
+        update-types: [minor, patch]
+
+  # Imagen base del Dockerfile de la API (node)
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+    ignore:
+      # Node se sube de versión mayor a mano, solo a una LTS.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  # Versiones de las acciones de los workflows (actions/checkout...)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

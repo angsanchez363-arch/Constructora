@@ -8,3 +8,4 @@ dist/
 respaldos/*
 !respaldos/.gitkeep
 huella-*.txt
+despliegues.log

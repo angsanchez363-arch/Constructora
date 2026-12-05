@@ -1,0 +1,50 @@
+# Integración continua: cada push a main y cada pull request construyen la imagen de la API,
+# la levantan con su base de datos y ejecutan la prueba de humo.
+# Además revisa los tipos de la app móvil (job aparte: no se mezcla con el check de la API).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Este es el check que la regla de la rama main exige: prueba-de-humo
+  prueba-de-humo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construir y levantar API + base
+        run: |
+          cp .env.example .env
+          docker compose -f deploy/compose.prod.yaml --env-file .env up -d --build --wait
+
+      - name: Prueba de humo
+        run: bash scripts/smoke-test.sh
+
+      - name: Logs de los contenedores (solo si algo falló)
+        if: failure()
+        run: docker compose -f deploy/compose.prod.yaml --env-file .env logs
+
+  # Tipos de la app móvil (React Native + Expo). No necesita Docker.
+  tipos-app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar tipos
+        run: npx tsc --noEmit

@@ -1,0 +1,18 @@
+# Blueprint de Render para la API de Constructora (plan gratuito).
+# La base de datos es externa (Neon o Supabase): su cadena de conexión se carga a mano en el
+# panel de Render como DATABASE_URL (sync: false = no se guarda aquí).
+# No se define APP_VERSION: la imagen ya trae su versión (ver server/Dockerfile).
+# Referencia: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: constructora-api
+    runtime: docker
+    plan: free
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"

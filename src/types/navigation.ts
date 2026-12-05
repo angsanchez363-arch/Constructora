@@ -18,6 +18,7 @@ export type RootTabParamList = {
   ObrasTab: NavigatorScreenParams<ObrasStackParamList>;
   MaterialesTab: NavigatorScreenParams<MaterialesStackParamList>;
   ContactoTab: undefined;
+  AyudaTab: undefined;
 };
 
 export type RootTabScreenProps<T extends keyof RootTabParamList> = BottomTabScreenProps<RootTabParamList, T>;

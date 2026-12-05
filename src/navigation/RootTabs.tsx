@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import AyudaScreen from '../screens/AyudaScreen';
 import ContactoScreen from '../screens/ContactoScreen';
 import HomeScreen from '../screens/HomeScreen';
 import { colors } from '../theme';
@@ -16,6 +17,7 @@ const ICONS: Record<keyof RootTabParamList, { active: IconName; inactive: IconNa
   ObrasTab: { active: 'business', inactive: 'business-outline' },
   MaterialesTab: { active: 'cube', inactive: 'cube-outline' },
   ContactoTab: { active: 'call', inactive: 'call-outline' },
+  AyudaTab: { active: 'help-circle', inactive: 'help-circle-outline' },
 };
 
 export default function RootTabs() {
@@ -37,6 +39,7 @@ export default function RootTabs() {
       <Tab.Screen name="ObrasTab" component={ObrasStack} options={{ title: 'Obras', headerShown: false }} />
       <Tab.Screen name="MaterialesTab" component={MaterialesStack} options={{ title: 'Materiales', headerShown: false }} />
       <Tab.Screen name="ContactoTab" component={ContactoScreen} options={{ title: 'Contacto', headerTitle: 'Contacto' }} />
+      <Tab.Screen name="AyudaTab" component={AyudaScreen} options={{ title: 'Ayuda', headerTitle: 'Ayuda' }} />
     </Tab.Navigator>
   );
 }

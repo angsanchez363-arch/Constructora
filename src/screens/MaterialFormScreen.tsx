@@ -1,7 +1,8 @@
 // SEMANA 2: inputs controlados, teclados numéricos y validación manual.
 // SEMANA 3: se presenta como pantalla modal dentro del Stack de Materiales.
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCrearMaterialApi } from '../api/materiales';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Chip from '../components/Chip';
 import FormField from '../components/FormField';
 import { useMaterialsStore } from '../stores/useMaterialsStore';
@@ -9,6 +10,7 @@ import { CATEGORIAS } from '../data/materials';
 import { colors, font, radius, spacing } from '../theme';
 import type { Categoria } from '../types/models';
 import type { MaterialesStackScreenProps } from '../types/navigation';
+import { avisar } from '../utils/confirmar';
 
 interface Errors {
   name?: string;
@@ -19,6 +21,7 @@ interface Errors {
 
 export default function MaterialFormScreen({ navigation }: MaterialesStackScreenProps<'MaterialForm'>) {
   const addMaterial = useMaterialsStore((s) => s.addMaterial);
+  const crearEnApi = useCrearMaterialApi(); // SEMANA 9: se guarda local al instante y se envía a la API con reintentos
   const [name, setName] = useState('');
   const [category, setCategory] = useState<Categoria>(CATEGORIAS[0]);
   const [unit, setUnit] = useState('');
@@ -51,9 +54,8 @@ export default function MaterialFormScreen({ navigation }: MaterialesStackScreen
       stock: Number(stock),
       description: description.trim(),
     });
-    Alert.alert('Material guardado', `${nuevo.name} ya está en el catálogo.`, [
-      { text: 'Aceptar', onPress: () => navigation.goBack() },
-    ]);
+    crearEnApi.mutate(nuevo);
+    avisar('Material guardado', `${nuevo.name} ya está en el catálogo.`, () => navigation.goBack());
   };
 
   return (
